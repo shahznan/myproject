@@ -1,0 +1,698 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الدم</title>
+   <style>
+        /* General Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+        }
+
+        /* Layout */
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+			background: linear-gradient(135deg, #d40000, #a00000);
+         
+            color: white;
+            padding: 1rem;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #ffffff1a;
+            margin-bottom: 1rem;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            cursor: pointer;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            transition: background-color 0.2s;
+        }
+
+        .menu-item:hover {
+            background-color: #ffffff1a;
+        }
+
+        .menu-item.active {
+            background-color: #1e1e2d;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+        }
+
+        /* Dashboard Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* Blood Inventory */
+        .blood-inventory {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .progress-bar {
+            height: 0.5rem;
+            background: #f0f0f0;
+            border-radius: 1rem;
+            margin: 0.5rem 0;
+        }
+
+        .progress-bar .fill {
+            height: 100%;
+            background: #e91e63;
+            border-radius: 1rem;
+            transition: width 0.3s ease;
+        }
+
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+        }
+
+        .badge-urgent {
+            background: #ffe4e4;
+            color: #e91e63;
+        }
+
+        /* Recipients and Matching */
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-matched {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .match-card {
+            background: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .match-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 0.25rem;
+        }
+
+        .priority-high {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .priority-medium {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .priority-low {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        /* Responsive Design */
+        @media screen and (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20z"></path>
+                    <path d="M12 8v8"></path>
+                    <path d="M8 12h8"></path>
+                </svg>
+                <h1>نظام إدارة المستشفى</h1>
+            </div>
+            <div id="menu">
+                <div class="menu-item active" data-section="dashboard">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                        <path d="M3 9h18"></path>
+                    </svg>
+                    <span>لوحة التحكم</span>
+                </div>
+                <div class="menu-item" data-section="donors">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span>إدارة المتبرعين</span>
+                </div>
+                <div class="menu-item" data-section="recipients">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                    </svg>
+                    <span>إدارة المحتاجين</span>
+                </div>
+                <div class="menu-item" data-section="matching">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 3v6m0 0V3m0 6h-6"></path>
+                        <path d="M3 21v-6m0 0v6m0-6h6"></path>
+                        <path d="M21 11V9a4 4 0 0 0-4-4h-6"></path>
+                        <path d="M3 13v2a4 4 0 0 0 4 4h6"></path>
+                    </svg>
+                    <span>مطابقة التبرعات</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div id="dashboard-section">
+                <h2>لوحة التحكم</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>الطلبات المكتملة</h3>
+                        <div class="number">156</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>الطلبات المعلقة</h3>
+                        <div class="number">38</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>المتبرعين</h3>
+                        <div class="number">298</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>المحتاجين</h3>
+                        <div class="number">212</div>
+                    </div>
+                </div>
+
+                <div class="blood-inventory">
+                    <h3>مخزون فصائل الدم</h3>
+                    <div class="blood-types">
+                        <div>
+                            <span>A+</span>
+                            <div class="progress-bar">
+                                <div class="fill" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <span>O+</span>
+                            <div class="progress-bar">
+                                <div class="fill" style="width: 90%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <span>B+</span>
+                            <div class="progress-bar">
+                                <div class="fill" style="width: 75%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <span>AB+</span>
+                            <div class="progress-bar">
+                                <div class="fill" style="width: 45%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <span>A-</span>
+                            <div class="progress-bar">
+                                <div class="fill" style="width: 35%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <span>O-</span>
+                            <div class="progress-bar">
+                                <div class="fill" style="width: 15%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="urgent-cases">
+                    <h3>الحالات العاجلة</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>فصيلة الدم</th>
+                                <th>الأولوية</th>
+                                <th>المستشفى</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>أحمد محمد</td>
+                                <td>O-</td>
+                                <td><span class="badge badge-urgent">عالية</span></td>
+                                <td>مستشفى الملك فهد</td>
+                            </tr>
+                            <tr>
+                                <td>سارة عبدالله</td>
+                                <td>AB+</td>
+                                <td><span class="badge badge-urgent">متوسطة</span></td>
+                                <td>مستشفى النور</td>
+                            </tr>
+                            <tr>
+                                <td>خالد العنزي</td>
+                                <td>B-</td>
+                                <td><span class="badge badge-urgent">عالية</span></td>
+                                <td>مستشفى المواساة</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Recipients Management Section -->
+            <div id="recipients-section" style="display: none;">
+                <h2>إدارة المحتاجين</h2>
+                <div class="filter-section">
+                    <input type="text" class="search-input" placeholder="بحث عن محتاج..." id="recipientSearch">
+                    <select class="search-input" id="priorityFilter">
+                        <option value="">كل الأولويات</option>
+                        <option value="high">عالية</option>
+                        <option value="medium">متوسطة</option>
+                        <option value="low">منخفضة</option>
+                    </select>
+                </div>
+                <table id="recipientsTable">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>فصيلة الدم</th>
+                            <th>المستشفى</th>
+                            <th>الأولوية</th>
+                            <th>الحالة</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        <!-- Recipients data will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Donors Management Section -->
+            <div id="donors-section" style="display: none;">
+                <h2>إدارة المتبرعين</h2>
+                <div class="filter-section">
+                    <input type="text" class="search-input" placeholder="بحث عن متبرع..." id="donorSearch">
+                </div>
+                <table id="donorsTable">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>فصيلة الدم</th>
+                            <th>العمر</th>
+                            <th>رقم الهاتف</th>
+                            <th>آخر تبرع</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Donors data will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Matching Donations Section -->
+            <div id="matching-section" style="display: none;">
+                <h2>مطابقة التبرعات</h2>
+                <div class="filter-section">
+                    <input type="text" class="search-input" placeholder="بحث..." id="matchingSearch">
+                    <select class="search-input" id="matchStatusFilter">
+                        <option value="">كل الحالات</option>
+                        <option value="pending">قيد الانتظار</option>
+                        <option value="matched">تم المطابقة</option>
+                    </select>
+                </div>
+                <div id="matchingList">
+                    <!-- Matching data will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+	
+        // Mock data for the application
+        const mockData = {
+            recipients: [
+                { id: 1, name: 'أحمد محمد', bloodType: 'O-', age: 45, hospital: 'مستشفى الملك فهد', doctor: 'د. خالد العمري', requiredUnits: 2, urgency: 'high', requestDate: '2025-04-15', status: 'pending' },
+                { id: 2, name: 'سارة عبدالله', bloodType: 'AB+', age: 32, hospital: 'مستشفى النور', doctor: 'د. محمد الزهراني', requiredUnits: 1, urgency: 'medium', requestDate: '2025-04-14', status: 'pending' },
+                { id: 3, name: 'خالد العنزي', bloodType: 'B-', age: 55, hospital: 'مستشفى المواساة', doctor: 'د. نورة الشمري', requiredUnits: 3, urgency: 'high', requestDate: '2025-04-16', status: 'pending' },
+                { id: 4, name: 'فاطمة الحربي', bloodType: 'A+', age: 28, hospital: 'مستشفى الملك فهد', doctor: 'د. سعود الغامدي', requiredUnits: 1, urgency: 'low', requestDate: '2025-04-12', status: 'matched' },
+                { id: 5, name: 'علي السعيد', bloodType: 'O+', age: 60, hospital: 'مستشفى النور', doctor: 'د. سلمان التركي', requiredUnits: 2, urgency: 'medium', requestDate: '2025-04-13', status: 'matched' }
+            ],
+            donors: [
+                { id: 1, name: 'محمد العتيبي', bloodType: 'O+', age: 35, phone: '0561234567', lastDonation: '2025-03-20', donationCount: 4, status: 'available' },
+                { id: 2, name: 'نورة القحطاني', bloodType: 'A+', age: 29, phone: '0562345678', lastDonation: '2025-02-15', donationCount: 2, status: 'available' },
+                { id: 3, name: 'فهد المالكي', bloodType: 'B+', age: 42, phone: '0563456789', lastDonation: '2025-04-05', donationCount: 6, status: 'cooldown' },
+                { id: 4, name: 'لينا الحربي', bloodType: 'AB-', age: 31, phone: '0564567890', lastDonation: '2025-01-10', donationCount: 1, status: 'available' },
+                { id: 5, name: 'عمر الدوسري', bloodType: 'O-', age: 27, phone: '0565678901', lastDonation: '2025-03-30', donationCount: 3, status: 'available' }
+            ],
+            matchings: [
+                { 
+                    id: 1, 
+                    donor: { id: 1, name: 'محمد العتيبي', bloodType: 'O+', age: 35, donationCount: 4 }, 
+                    recipient: { id: 5, name: 'علي السعيد', bloodType: 'O+', age: 60, hospital: 'مستشفى النور', requiredUnits: 2, urgency: 'medium' }, 
+                    matchPercentage: 95, 
+                    status: 'matched', 
+                    scheduledDate: '2025-04-20' 
+                },
+                { 
+                    id: 2, 
+                    donor: { id: 2, name: 'نورة القحطاني', bloodType: 'A+', age: 29, donationCount: 2 }, 
+                    recipient: { id: 4, name: 'فاطمة الحربي', bloodType: 'A+', age: 28, hospital: 'مستشفى الملك فهد', requiredUnits: 1, urgency: 'low' }, 
+                    matchPercentage: 98, 
+                    status: 'matched', 
+                    scheduledDate: '2025-04-22' 
+                },
+                { 
+                    id: 3, 
+                    donor: { id: 5, name: 'عمر الدوسري', bloodType: 'O-', age: 27, donationCount: 3 }, 
+                    recipient: { id: 1, name: 'أحمد محمد', bloodType: 'O-', age: 45, hospital: 'مستشفى الملك فهد', requiredUnits: 2, urgency: 'high' }, 
+                    matchPercentage: 90, 
+                    status: 'pending', 
+                    scheduledDate: null 
+                }
+            ]
+        };
+
+        // Function to display recipients
+        function displayRecipients() {
+            const tbody = document.querySelector('#recipientsTable tbody');
+            tbody.innerHTML = '';
+            
+            mockData.recipients.forEach(recipient => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${recipient.name}</td>
+                    <td>${recipient.bloodType}</td>
+                    <td>${recipient.hospital}</td>
+                    <td><span class="status-badge priority-${recipient.urgency}">${translateUrgency(recipient.urgency)}</span></td>
+                    <td><span class="status-badge status-${recipient.status}">${translateStatus(recipient.status)}</span></td>
+                    <td>
+                        <button onclick="viewRecipient(${recipient.id})" class="badge">عرض</button>
+                        <button onclick="editRecipient(${recipient.id})" class="badge">تعديل</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Function to display donors
+        function displayDonors() {
+            const tbody = document.querySelector('#donorsTable tbody');
+            tbody.innerHTML = '';
+            
+            mockData.donors.forEach(donor => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${donor.name}</td>
+                    <td>${donor.bloodType}</td>
+                    <td>${donor.age}</td>
+                    <td>${donor.phone}</td>
+                    <td>${donor.lastDonation}</td>
+                    <td>
+                        <button onclick="viewDonor(${donor.id})" class="badge">عرض</button>
+                        <button onclick="editDonor(${donor.id})" class="badge">تعديل</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Function to display matchings
+        function displayMatchings() {
+            const matchingList = document.getElementById('matchingList');
+            matchingList.innerHTML = '';
+            
+            mockData.matchings.forEach(matching => {
+                const matchCard = document.createElement('div');
+                matchCard.className = 'match-card';
+                matchCard.innerHTML = `
+                    <h3>نسبة التطابق: ${matching.matchPercentage}%</h3>
+                    <div class="match-details">
+                        <div>
+                            <h4>المتبرع</h4>
+                            <p>الاسم: ${matching.donor.name}</p>
+                            <p>فصيلة الدم: ${matching.donor.bloodType}</p>
+                            <p>العمر: ${matching.donor.age}</p>
+                        </div>
+                        <div>
+                            <h4>المحتاج</h4>
+                            <p>الاسم: ${matching.recipient.name}</p>
+                            <p>فصيلة الدم: ${matching.recipient.bloodType}</p>
+                            <p>المستشفى: ${matching.recipient.hospital}</p>
+                            <p>الأولوية: ${translateUrgency(matching.recipient.urgency)}</p>
+                        </div>
+                        <div>
+                            <h4>حالة المطابقة</h4>
+                            <p><span class="status-badge status-${matching.status}">${translateStatus(matching.status)}</span></p>
+                            ${matching.scheduledDate ? `<p>موعد التبرع: ${matching.scheduledDate}</p>` : ''}
+                            ${matching.status === 'pending' ? `<button class="badge badge-urgent" onclick="approveMatch(${matching.id})">الموافقة</button>` : ''}
+                        </div>
+                    </div>
+                `;
+                matchingList.appendChild(matchCard);
+            });
+        }
+
+        // Helper functions for translation
+        function translateUrgency(urgency) {
+            const translations = {
+                'high': 'عالية',
+                'medium': 'متوسطة',
+                'low': 'منخفضة'
+            };
+            return translations[urgency] || urgency;
+        }
+
+        function translateStatus(status) {
+            const translations = {
+                'pending': 'قيد الانتظار',
+                'matched': 'تم المطابقة',
+                'completed': 'مكتمل',
+                'available': 'متاح',
+                'cooldown': 'فترة راحة'
+            };
+            return translations[status] || status;
+        }
+
+        // Menu Navigation
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', () => {
+                // Remove active class from all items
+                document.querySelectorAll('.menu-item').forEach(i => {
+                    i.classList.remove('active');
+                });
+                
+                // Add active class to clicked item
+                item.classList.add('active');
+                
+                // Hide all sections
+                document.querySelectorAll('.main-content > div').forEach(section => {
+                    section.style.display = 'none';
+                });
+                
+                // Show selected section
+                const section = item.dataset.section;
+                document.getElementById(section + '-section').style.display = 'block';
+                
+                // Load data for the section
+                if (section === 'recipients') {
+                    displayRecipients();
+                } else if (section === 'donors') {
+                    displayDonors();
+                } else if (section === 'matching') {
+                    displayMatchings();
+                }
+            });
+        });
+
+        // Search and filter functionality
+        document.getElementById('recipientSearch')?.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            filterRecipients(searchTerm, document.getElementById('priorityFilter').value);
+        });
+
+        document.getElementById('priorityFilter')?.addEventListener('change', function(e) {
+            const priority = e.target.value;
+            filterRecipients(document.getElementById('recipientSearch').value.toLowerCase(), priority);
+        });
+
+        document.getElementById('donorSearch')?.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#donorsTable tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        });
+
+        document.getElementById('matchingSearch')?.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            filterMatchings(searchTerm, document.getElementById('matchStatusFilter').value);
+        });
+
+        document.getElementById('matchStatusFilter')?.addEventListener('change', function(e) {
+            const status = e.target.value;
+            filterMatchings(document.getElementById('matchingSearch').value.toLowerCase(), status);
+        });
+
+        function filterRecipients(searchTerm, priority) {
+            const rows = document.querySelectorAll('#recipientsTable tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                const priorityClass = priority ? row.querySelector(`.priority-${priority}`) : true;
+                row.style.display = (text.includes(searchTerm) && priorityClass) ? '' : 'none';
+            });
+        }
+
+        function filterMatchings(searchTerm, status) {
+            const cards = document.querySelectorAll('.match-card');
+            
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                const statusClass = status ? card.querySelector(`.status-${status}`) : true;
+                card.style.display = (text.includes(searchTerm) && statusClass) ? '' : 'none';
+            });
+        }
+
+        // Placeholder for action functions
+        function viewRecipient(id) {
+            alert(`عرض بيانات المحتاج رقم ${id}`);
+        }
+
+        function editRecipient(id) {
+            alert(`تعديل بيانات المحتاج رقم ${id}`);
+        }
+
+        function viewDonor(id) {
+            alert(`عرض بيانات المتبرع رقم ${id}`);
+        }
+
+        function editDonor(id) {
+            alert(`تعديل بيانات المتبرع رقم ${id}`);
+        }
+
+        function approveMatch(id) {
+            alert(`تمت الموافقة على المطابقة رقم ${id}`);
+            // In a real app, this would update the status and reload the data
+            const matching = mockData.matchings.find(m => m.id === id);
+            if (matching) {
+                matching.status = 'matched';
+                matching.scheduledDate = '2025-04-30';
+                displayMatchings();
+            }
+        }
+
+        // Initialize dashboard section by default
+        document.getElementById('dashboard-section').style.display = 'block';
+    </script>
+</body>
+</html>

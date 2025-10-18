@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طلب تبرع بالدم</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            animation: fadeIn 2s ease-in-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .split-container {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            box-shadow: none;
+            border-radius: 0;
+            overflow: hidden;
+        }
+
+        .image-section {
+            flex: 1;
+            background: linear-gradient(135deg, #d40000, #a00000);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .image-section img {
+            max-width: 90%;
+            max-height: 90%;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
+        }
+
+        .form-section {
+            flex: 1;
+            background-color: white;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: #d40000;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section h2 {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 10px;
+            text-align: right;
+        }
+
+        .fields {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: right;
+        }
+
+        .field {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: white;
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 40px;
+            height: 40px;
+            border: 2px solid crimson;
+        }
+
+        .field:hover {
+            background-color: #f8d7da;
+        }
+
+        .field input[type="radio"] {
+            display: none;
+        }
+
+        .field label {
+            font-size: 0.9rem;
+            cursor: pointer;
+            color: crimson;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .field input[type="radio"]:checked + label {
+            color: white;
+        }
+
+        .field input[type="radio"]:checked + label i {
+            color: white;
+        }
+
+        .field input[type="radio"]:checked ~ .field {
+            background-color: crimson;
+        }
+
+        .field input[type="radio"]:checked {
+            background-color: crimson;
+        }
+
+        .input-field {
+            margin-bottom: 15px;
+            text-align: right;
+        }
+
+        .input-field label {
+            display: block;
+            font-size: 1rem;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .input-field input {
+            width: 100%;
+            padding: 10px;
+            font-size: 0.95rem;
+            border: none;
+            border-bottom: 1px solid #ccc;
+            border-radius: 0;
+            background-color: transparent;
+        }
+
+        .submit-button {
+            background-color: crimson;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1.1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s ease;
+            margin-top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .submit-button:hover {
+            background-color: #c1272d;
+        }
+
+        /* ستايل النافذة المنبثقة */
+        .popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .popup-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            width: 80%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: popupFadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes popupFadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .popup img {
+            width: 150px;
+            height: 150px;
+            margin-bottom: 20px;
+        }
+
+        .popup h2 {
+            color: crimson;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .popup p {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .popup-button {
+            background-color: crimson;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background-color 0.3s;
+        }
+
+        .popup-button:hover {
+            background-color: #c1272d;
+        }
+
+        /* تأثيرات للجوال */
+        @media (max-width: 768px) {
+            .split-container {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .image-section {
+                padding: 40px 20px;
+            }
+            
+            .form-section {
+                padding: 25px;
+            }
+            
+            .field {
+                width: 35px;
+                height: 35px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .section h2 {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="split-container">
+    <!-- القسم الأحمر للصورة -->
+    <div class="image-section">
+        <img src="sh.svg" alt="تبرع بالدم">
+    </div>
+    
+    <!-- القسم الأبيض للنموذج -->
+    <div class="form-section">
+        <form action="page3_my.php" method="post">
+            <h1>طلب تبرع بالدم</h1>
+            
+            <div class="section">
+                <h2>الصنف</h2>
+                <div class="fields">
+                    <div class="field">
+                        <input type="radio" id="male" name="gender" value="ذكر" required>
+                        <label for="male"><i class="fas fa-male"></i> ذكر</label>
+                    </div>
+                    <div class="field">
+                        <input type="radio" id="female" name="gender" value="أنثى" required>
+                        <label for="female"><i class="fas fa-female"></i> انثى</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>فصائل الدم</h2>
+                <div class="fields">
+                    <div class="field"><input type="radio" id="a+" name="blood_type" value="A+" required><label for="a+"><i class="fas fa-tint"></i> A+</label></div>
+                    <div class="field"><input type="radio" id="b+" name="blood_type" value="B+" required><label for="b+"><i class="fas fa-tint"></i> B+</label></div>
+                    <div class="field"><input type="radio" id="ab+" name="blood_type" value="AB+" required><label for="ab+"><i class="fas fa-tint"></i> AB+</label></div>
+                    <div class="field"><input type="radio" id="o+" name="blood_type" value="O+" required><label for="o+"><i class="fas fa-tint"></i> O+</label></div>
+                    <div class="field"><input type="radio" id="a-" name="blood_type" value="A-" required><label for="a-"><i class="fas fa-tint"></i> A-</label></div>
+                    <div class="field"><input type="radio" id="b-" name="blood_type" value="B-" required><label for="b-"><i class="fas fa-tint"></i> B-</label></div>
+                    <div class="field"><input type="radio" id="ab-" name="blood_type" value="AB-" required><label for="ab-"><i class="fas fa-tint"></i> AB-</label></div>
+                    <div class="field"><input type="radio" id="o-" name="blood_type" value="O-" required><label for="o-"><i class="fas fa-tint"></i> O-</label></div>
+                </div>
+            </div>
+
+            <div class="input-field">
+                <label for="patient_name">اسم المريض</label>
+                <input type="text" id="patient_name" name="patient_name" placeholder="أدخل اسم المريض">
+            </div>
+            <div class="input-field">
+                <label for="age">العمر</label>
+                <input type="number" id="age" name="age" placeholder="أدخل العمر">
+            </div>
+            <div class="input-field">
+                <label for="date">التاريخ</label>
+                <input type="date" id="date" name="date">
+            </div>
+            <div class="input-field">
+                <label for="email">البريد الالكتروني</label>
+                <input type="email" id="email" name="email" placeholder="أدخل البريد الالكتروني">
+            </div>
+
+            <button type="submit" class="submit-button">ارسال الطلب</button>
+        </form>
+    </div>
+</div>
+
+<!-- نافذة المنبثقة -->
+<div class="popup" id="successPopup">
+    <div class="popup-content">
+        <img src="as.svg" alt="نجاح">
+        <h2>تم ارسال طلبك بنجاح</h2>
+        <p>شكراً لتقديم طلبك، سنقوم بالاتصال بك قريباً</p>
+        <button class="popup-button" id="okButton" onclick="donate()">تم</button>
+    </div>
+</div>
+ 
+<script>
+    function donate() {
+        window.location.href = "page2.html";
+    }
+
+    // JavaScript لتتبع الصنف المختار
+    const genderRadios = document.querySelectorAll('input[name="gender"]');
+    const bloodTypeRadios = document.querySelectorAll('input[name="blood_type"]');
+
+    genderRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            genderRadios.forEach(r => {
+                r.parentElement.style.backgroundColor = 'white';
+                r.parentElement.querySelector('label').style.color = 'crimson';
+                r.parentElement.querySelector('i').style.color = 'crimson';
+            });
+
+            if (this.checked) {
+                this.parentElement.style.backgroundColor = 'crimson';
+                this.parentElement.querySelector('label').style.color = 'white';
+                this.parentElement.querySelector('i').style.color = 'white';
+            }
+        });
+    });
+
+    bloodTypeRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            bloodTypeRadios.forEach(r => {
+                r.parentElement.style.backgroundColor = 'white';
+                r.parentElement.querySelector('label').style.color = 'crimson';
+                r.parentElement.querySelector('i').style.color = 'crimson';
+            });
+
+            if (this.checked) {
+                this.parentElement.style.backgroundColor = 'crimson';
+                this.parentElement.querySelector('label').style.color = 'white';
+                this.parentElement.querySelector('i').style.color = 'white';
+            }
+        });
+    });
+
+    document.querySelector("form").addEventListener("submit", function(event) {
+        event.preventDefault(); // منع إعادة تحميل الصفحة
+
+        let formData = new FormData(this);
+
+        fetch("page3_my.php", {
+            method: "POST",
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === "success") {
+                document.getElementById("successPopup").style.display = "flex"; // إظهار النافذة المنبثقة
+            } else {
+                alert("حدث خطأ أثناء إرسال البيانات، حاول مرة أخرى.");
+            }
+        })
+        .catch(error => console.error("خطأ:", error));
+    });
+</script>
+</body>
+</html>

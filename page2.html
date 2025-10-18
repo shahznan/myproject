@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رعاية الدم - التبرع بالدم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            direction: rtl;
+            text-align: center;
+        }
+       body {
+            font-family: Arial, sans-serif;
+            direction: rtl;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f8f8;
+        }
+        /* تنسيق الـ header */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 0.7px;
+            background-color: white;
+            width: 100%;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .logo img {
+            width: 80px;
+            margin-left: 20px;
+        }
+        .site-title {
+            font-size: 24px;
+            color: #8B0000;
+            font-weight: bold;
+            margin-left: 15px;
+        }
+        .red-line {
+            width: 100%;
+            height: 55px;
+            background-color: #cc1005;
+            margin-bottom: 20px;
+        }
+        .container {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .card {
+            background: #fff;
+            padding: 30px;
+            width: 32%;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease-out, transform 1s ease-out, box-shadow 0.3s ease, transform 0.3s ease;
+        }
+        .card img {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 10px;
+        }
+        h2 {
+            color: #e63946;
+            font-size: 28px;
+            margin: 15px 0;
+        }
+        p {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        .donate-btn {
+            background: #e63946;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+        .donate-btn:hover {
+            background: #c1272d;
+        }
+        .donate-btn:active {
+            transform: scale(0.95); /* تصغير الزر عند الضغط */
+        }
+        .card.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* تأثير الحركة عند وضع الماوس فوق الكرت */
+        .card:hover {
+            transform: translateY(-10px); /* تحريك الكرت للأعلى */
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4); /* زيادة الظل */
+        }
+    </style>
+</head>
+<body>
+    <!-- الـ header المضاف -->
+    <header>
+        <div class="logo">
+            <img src="bb.jpeg" alt="شعار الجمعية">
+        </div>
+        <h1 class="site-title">جــمعــية شـــــــريان العطـــاء<br>Sharyan Al-Ataa Association</h1>
+    </header>
+    <div class="red-line" ></div>
+	<div class="container">
+        <div class="card">
+            <img src="a8.jpeg" alt="تبرع بالدم">
+            <h2>اداره المؤسسة </h2>
+            <p>يساعد التبرع بالدم في إنقاذ الأرواح.</p>
+            <button class="donate-btn" onclick="donate13()">اعرف المزيد</button>
+        </div>
+        <div class="card">
+            <img src="a6.jpeg" alt="فوائد التبرع بالدم">
+            <h2>بحث عن متبرعين</h2>
+            <p>ساعد في منح الأمل لمن يحتاج</p>
+            <button class="donate-btn" onclick="donate12()" >اعرف المزيد</button>
+        </div>
+        <div class="card">
+            <img src="a7.jpeg" alt="كن متبرعًا منتظمًا">
+            <h2>تبرع الان </h2>
+            <p>تبرعك بالدم هو رسالة حياة، كن جزءًا من العطاء</p>
+            <button class="donate-btn" onclick="donate11()" >اعرف المزيد</button>
+        </div>
+    </div>
+    
+    <script>
+        function donate12() {
+            window.location.href = "page3_my.html";
+        }
+		 function donate11() {
+            window.location.href = "page3_sena.html";
+        }
+         function donate13() {
+            window.location.href = "page3_teba.html";
+        }
+        
+        document.addEventListener("DOMContentLoaded", function() {
+            let cards = document.querySelectorAll(".card");
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.classList.add("show");
+                }, index * 500);
+            });
+        });
+    </script>
+</body>
+</html>
